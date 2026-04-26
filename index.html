@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Андрей & Илона | Свадебное приглашение</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Quicksand:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/interactjs@1.10.17/dist/interact.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #faf7f2; font-family: 'Quicksand', sans-serif; color: #4a3a32; scroll-behavior: smooth; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+        /* Секретная кнопка редактирования */
+        .edit-toggle-secret {
+            position: fixed; bottom: 20px; right: 20px; background: #cdb6a8; color: white;
+            border: none; border-radius: 40px; padding: 8px 18px; font-size: 12px;
+            cursor: pointer; z-index: 1002; opacity: 0.6; transition: 0.2s;
+        }
+        .edit-toggle-secret:hover { opacity: 1; background: #a88977; }
+        body.editing .editable-photo, body.editing .editable-text,
+        body.editing .editable-image-area, body.editing .draggable-photo-block,
+        body.editing .hero-portrait, body.editing .dress-palette-item {
+            outline: 2px dashed #c9a28b; outline-offset: 4px; cursor: pointer;
+            background-color: rgba(201,162,139,0.05); border-radius: 24px;
+        }
+
+        /* Главное фото */
+        .hero-portrait { position: relative; width: 100%; max-width: 580px; margin: 0 auto 40px auto; border-radius: 48px; }
+        .hero-portrait .main-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border-radius: 48px; }
+        .names-overlay { position: absolute; left: 0; right: 0; text-align: center; background: linear-gradient(0deg, rgba(0,0,0,0.3), transparent); padding: 20px 12px; border-radius: 48px; pointer-events: none; }
+        .overlay-bottom { bottom: 12%; top: auto; }
+        .overlay-center { top: 50%; transform: translateY(-50%); bottom: auto; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px);}
+        .overlay-top { top: 10%; bottom: auto; }
+        .names-overlay h1 { font-family: 'Great Vibes', cursive; font-size: 3rem; color: white; text-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+        .names-overlay p { font-family: 'Playfair Display', serif; font-size: 1rem; letter-spacing: 3px; color: #fff5e8; margin-top: 5px; }
+
+        .card-elegant { background: white; border-radius: 48px; padding: 32px 28px; margin: 32px 0; box-shadow: 0 8px 20px rgba(0,0,0,0.03); border: 1px solid #ede3db; }
+        h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 500; margin-bottom: 20px; color: #9c7b68; }
+        .program-timeline { display: flex; flex-direction: column; gap: 18px; }
+        .timeline-row { display: flex; align-items: baseline; border-bottom: 1px solid #f0e4db; padding-bottom: 12px; }
+        .time { font-weight: 700; width: 85px; font-size: 1.2rem; color: #ba8b6e; }
+        .map-container { border-radius: 36px; overflow: hidden; margin: 20px 0 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        iframe { width: 100%; height: 320px; border: 0; }
+
+        /* Календарь */
+        .calendar-grid { background: #fef9f4; border-radius: 40px; padding: 12px 15px; margin: 20px auto; max-width: 380px; text-align: center; }
+        .weekdays, .calendar-dates { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 5px; }
+        .cal-day { padding: 6px 2px; border-radius: 40px; background: white; font-size: 0.85rem; }
+        .cal-day.wedding { background: #dcc2b0; color: white; font-weight: bold; }
+
+        /* Два фото */
+        .flexible-photos { display: flex; flex-wrap: wrap; gap: 35px; justify-content: center; margin: 40px 0; }
+        .draggable-photo-block { flex: 1; min-width: 240px; text-align: center; }
+        .draggable-photo-block img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 42px; box-shadow: 0 12px 22px rgba(0,0,0,0.08); }
+        .photo-handle { font-size: 11px; margin-top: 8px; color: #b18d78; cursor: grab; background: #f5ece6; display: inline-block; padding: 3px 14px; border-radius: 50px; }
+        .image-upload-btn-small { background: #ede0d7; margin-top: 6px; display: inline-block; padding: 4px 14px; border-radius: 40px; font-size: 11px; cursor: pointer; }
+
+        /* Дресс-код */
+        .dress-palette { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 25px 0 15px; }
+        .dress-palette-item { text-align: center; cursor: pointer; width: 90px; }
+        .color-chip { width: 75px; height: 75px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin: 0 auto 6px; background-size: cover; background-position: center; }
+        .dress-palette-item span { font-size: 12px; font-weight: 500; color: #8b6e5d; display: block; }
+
+        .contacts { background: #faf1ea; border-radius: 48px; padding: 28px; text-align: center; }
+        .phone-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .phone-row a { background: white; padding: 8px 20px; border-radius: 50px; text-decoration: none; color: #9c7b68; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+        button, .btn-submit { background: #cdb6a8; border: none; padding: 12px 28px; border-radius: 50px; font-weight: bold; color: white; cursor: pointer; font-size: 1rem; }
+        .simple-poll { background: #fefaf6; border-radius: 48px; padding: 28px; margin: 30px 0; }
+        .form-group { margin-bottom: 20px; }
+        input, select, textarea { width: 100%; padding: 14px 18px; border-radius: 60px; border: 1px solid #e6d5cb; font-family: 'Quicksand', sans-serif; background: white; }
+        .fade-scroll { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.6s; }
+        .fade-scroll.visible { opacity: 1; transform: translateY(0); }
+        @media (max-width: 700px) { .names-overlay h1 { font-size: 2rem; } .hero-portrait { max-width: 96%; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- ГЛАВНАЯ ФОТОГРАФИЯ -->
+    <div class="editable-image-area hero-portrait" id="mainPortraitBlock">
+        <img src="https://placehold.co/900x1200/e8ddd4/c29475?text=Андрей+Илона" id="mainHeroImg" class="main-img" alt="Андрей и Илона">
+        <div class="names-overlay overlay-bottom" id="textOverlay">
+            <h1 id="overlayTitle">Андрей & Илона</h1>
+            <p id="overlayDate">08.08.2026</p>
+        </div>
+        <div class="image-upload-btn-small" data-target="mainHeroImg" style="position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.5); color:white; z-index:20;">📷 Заменить фото</div>
+    </div>
+    
+    <!-- Панель управления текстом на фото -->
+    <div id="textControlsPanel" style="display: none; background: #faf3ed; border-radius: 60px; padding: 12px 18px; margin: -20px 0 20px; text-align: center; gap: 8px; flex-wrap: wrap; justify-content: center;">
+        <select id="fontSelect"><option value="Great Vibes, cursive">Каллиграфический</option><option value="Playfair Display, serif">Playfair</option><option value="Montserrat, sans-serif">Montserrat</option><option value="Cormorant Garamond, serif">Cormorant</option></select>
+        <input type="number" id="fontSizeInput" placeholder="px" value="48" step="2" style="width:70px;">
+        <select id="positionSelect"><option value="overlay-bottom">Снизу</option><option value="overlay-center">Центр</option><option value="overlay-top">Сверху</option></select>
+        <button id="applyTextStyleBtn">Применить</button>
+    </div>
+
+    <!-- ПРИВЕТСТВИЕ -->
+    <div class="editable-text card-elegant" id="greetingText">
+        <h2>Дорогие гости!</h2>
+        <p style="font-size: 1.1rem; line-height: 1.5;">Мы с радостью приглашаем вас на нашу свадьбу. Будем счастливы разделить с вами этот день, наполненный любовью и теплом.</p>
+    </div>
+
+    <!-- МЕСТО, ПРОГРАММА И КАРТА -->
+    <div class="card-elegant">
+        <h2><i class="fas fa-map-marker-alt"></i> Место торжества</h2>
+        <p><strong>Ресторан «У Петровича»</strong><br>Воронежская область, Лискинский район, село Нижний Икорец, ул. Кирова, 100А</p>
+        <p><strong>Сбор гостей:</strong> 15:30</p>
+        <div class="map-container editable-image-area" id="mapContainer">
+            <iframe id="weddingMap" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d24180.806441878416!2d39.74651415!3d50.98183465!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4135b8f0d0c7b1f3%3A0x9a67b42c0c1e2c0b!2z0J3QuNC20L3QuNC5INCY0LrQvtGA0LXRhw!5e0!3m2!1sru!2sru!4v1650000000000!5m2!1sru!2sru" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+        <h2 style="margin-top: 24px;"><i class="far fa-clock"></i> Программа дня</h2>
+        <div class="program-timeline editable-text" id="programBlock">
+            <div class="timeline-row"><span class="time">15:30</span><span class="event">Фуршет</span></div>
+            <div class="timeline-row"><span class="time">16:00</span><span class="event">Выездная регистрация</span></div>
+            <div class="timeline-row"><span class="time">17:00</span><span class="event">Банкет</span></div>
+            <div class="timeline-row"><span class="time">22:00</span><span class="event">Завершение</span></div>
+        </div>
+    </div>
+
+    <!-- ДВЕ ФОТОГРАФИИ -->
+    <h2 style="text-align: center;">Наши фотографии</h2>
+    <div class="flexible-photos" id="photoDragContainer">
+        <div class="draggable-photo-block" id="photoBlock1">
+            <img src="https://placehold.co/500x500/edd9cf/ca9a80?text= " id="dragPhoto1">
+            <div class="photo-handle"><i class="fas fa-arrows-alt"></i> Переместить</div>
+            <div class="image-upload-btn-small" data-target="dragPhoto1">📸 Заменить фото</div>
+        </div>
+        <div class="draggable-photo-block" id="photoBlock2">
+            <img src="https://placehold.co/500x500/e9d1c4/c39072?text= " id="dragPhoto2">
+            <div class="photo-handle"><i class="fas fa-arrows-alt"></i> Переместить</div>
+            <div class="image-upload-btn-small" data-target="dragPhoto2">📸 Заменить фото</div>
+        </div>
+    </div>
+
+    <!-- КАЛЕНДАРЬ (исправлен - полностью раскрывается) -->
+    <div class="calendar-grid" id="calendarWidget">
+        <div style="font-weight:600; margin-bottom:8px;">Август 2026</div>
+        <div class="weekdays">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+        </div>
+        <div class="calendar-dates" id="dynamicCalendar"></div>
+        <div style="margin-top: 8px; font-size:0.7rem;">❤️ 8 августа — наш день</div>
+    </div>
+
+    <!-- ТАЙМЕР (исправлен) -->
+    <div class="card-elegant" style="text-align: center;">
+        <h2><i class="far fa-hourglass-half"></i> До свадьбы осталось</h2>
+        <div style="display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; margin-top: 15px;">
+            <div style="text-align: center;"><span id="days" style="font-size: 2.2rem; font-weight: bold; color:#ba8b6e; display: block;">0</span><span>дней</span></div>
+            <div style="text-align: center;"><span id="hours" style="font-size: 2.2rem; font-weight: bold; display: block;">0</span><span>часов</span></div>
+            <div style="text-align: center;"><span id="minutes" style="font-size: 2.2rem; font-weight: bold; display: block;">0</span><span>минут</span></div>
+            <div style="text-align: center;"><span id="seconds" style="font-size: 2.2rem; font-weight: bold; display: block;">0</span><span>секунд</span></div>
+        </div>
+    </div>
+
+    <!-- ДРЕСС-КОД -->
+    <div class="card-elegant" id="dresscodeSection">
+        <h2><i class="fas fa-tshirt"></i> Дресс-код</h2>
+        <p>Приветствуются нежные оттенки: бежевый, шампань, кремовый, пудровый, персиковый.</p>
+        <div class="dress-palette" id="dynamicDressPalette">
+            <div class="dress-palette-item"><div class="color-chip" style="background: #F5E6D3;"></div><span>бежевый</span></div>
+            <div class="dress-palette-item"><div class="color-chip" style="background: #F7E8D0;"></div><span>шампань</span></div>
+            <div class="dress-palette-item"><div class="color-chip" style="background: #FFF2E0;"></div><span>кремовый</span></div>
+            <div class="dress-palette-item"><div class="color-chip" style="background: #FADADD;"></div><span>пудровый</span></div>
+            <div class="dress-palette-item"><div class="color-chip" style="background: #FFDAB9;"></div><span>персиковый</span></div>
+        </div>
+    </div>
+
+    <!-- ОПРОС ГОСТЕЙ -->
+    <div class="simple-poll" id="pollSection">
+        <h2><i class="fas fa-envelope-open-text"></i> Подтвердите присутствие</h2>
+        <p>Пожалуйста, ответьте на пару вопросов — это поможет нам в организации праздника.</p>
+        <form id="pollForm">
+            <div class="form-group"><label>Ваше имя *</label><input type="text" id="guestName" required placeholder="Например: Екатерина"></div>
+            <div class="form-group"><label>Вы будете присутствовать?</label><select id="attendingSelect" required><option value="">Выберите</option><option value="С радостью приду!">✅ С радостью приду!</option><option value="К сожалению, не смогу">❌ К сожалению, не смогу</option><option value="Буду с +1">👫 Буду с гостем (+1)</option></select></div>
+            <div class="form-group"><label>Пожелания по алкогольным напиткам</label><textarea id="alcoholWishes" rows="2" placeholder="Шампанское, белое вино, виски, безалкогольное..."></textarea></div>
+            <div class="form-group"><label>Комментарии (аллергии, пожелания)</label><textarea id="comments" rows="2"></textarea></div>
+            <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Отправить ответ</button>
+        </form>
+        <div id="pollStatus" style="margin-top: 15px; font-style:italic; color:#7e5e4e;"></div>
+        <p style="font-size: 12px; margin-top: 12px; color:#b18d78;"><i class="fas fa-lock"></i> Нажмите отправить — откроется письмо, просто пошлите его нам!</p>
+    </div>
+
+    <!-- Контакты -->
+    <div class="contacts">
+        <h2><i class="fas fa-phone-alt"></i> Контакты</h2>
+        <div class="phone-row">
+            <a href="tel:+79802490502"><i class="fas fa-phone"></i> Илона: 8 (980) 249-05-02</a>
+            <a href="tel:+79525507344"><i class="fas fa-phone"></i> Андрей: 8 (952) 550-73-44</a>
+        </div>
+        <p style="margin-top: 15px;">Позвоните или напишите, если остались вопросы ❤️</p>
+    </div>
+    <footer style="text-align:center; padding:20px; font-size:11px; color:#b59b8a;">Андрей & Илона, 08.08.2026</footer>
+</div>
+
+<button class="edit-toggle-secret" id="secretEditBtn">🔧</button>
+
+<script>
+    // =========== РЕЖИМ РЕДАКТИРОВАНИЯ ==========
+    let editModeActive = false;
+    const secretBtn = document.getElementById('secretEditBtn');
+    const controlsPanel = document.getElementById('textControlsPanel');
+    
+    function enableEditing(enable){
+        if(enable){
+            document.body.classList.add('editing');
+            secretBtn.innerHTML = '✖';
+            controlsPanel.style.display = 'flex';
+            makeTextEditable();
+            attachPhotoUploaders();
+            enableDraggablePhotos();
+            enablePaletteCustomization();
+            attachMapEdit();
+        } else {
+            document.body.classList.remove('editing');
+            secretBtn.innerHTML = '🔧';
+            controlsPanel.style.display = 'none';
+            disableTextEditing();
+            try { interact('.draggable-photo-block').unset(); } catch(e) {}
+        }
+        editModeActive = enable;
+    }
+    secretBtn.addEventListener('click', () => enableEditing(!editModeActive));
+
+    function makeTextEditable(){
+        document.querySelectorAll('.editable-text').forEach(el => {
+            if(!el.hasAttribute('contenteditable')){
+                el.setAttribute('contenteditable', 'true');
+                el.addEventListener('blur', () => localStorage.setItem(`edit_${el.id}`, el.innerHTML));
+                const saved = localStorage.getItem(`edit_${el.id}`);
+                if(saved) el.innerHTML = saved;
+            }
+        });
+    }
+    function disableTextEditing(){
+        document.querySelectorAll('[contenteditable="true"]').forEach(el => el.removeAttribute('contenteditable'));
+    }
+    
+    function attachPhotoUploaders(){
+        document.querySelectorAll('.image-upload-btn-small').forEach(btn => {
+            btn.removeEventListener('click', btn._hdl);
+            const handler = () => {
+                const targetId = btn.getAttribute('data-target');
+                const imgElem = document.getElementById(targetId);
+                if(imgElem){
+                    const inp = document.createElement('input');
+                    inp.type = 'file'; inp.accept = 'image/*';
+                    inp.onchange = (e) => {
+                        const file = e.target.files[0];
+                        if(file){
+                            const reader = new FileReader();
+                            reader.onload = (ev) => { imgElem.src = ev.target.result; localStorage.setItem(`photo_${targetId}`, ev.target.result); };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                    inp.click();
+                }
+            };
+            btn.addEventListener('click', handler);
+            btn._hdl = handler;
+        });
+        ['mainHeroImg','dragPhoto1','dragPhoto2'].forEach(id => {
+            const im = document.getElementById(id);
+            if(im && localStorage.getItem(`photo_${id}`)) im.src = localStorage.getItem(`photo_${id}`);
+        });
+    }
+    
+    function enableDraggablePhotos(){
+        interact('.draggable-photo-block').draggable({ inertia: false, autoScroll: true, listeners: { move: dragMove } });
+    }
+    function dragMove(event){
+        const t = event.target;
+        const x = (parseFloat(t.getAttribute('data-x')) || 0) + event.dx;
+        const y = (parseFloat(t.getAttribute('data-y')) || 0) + event.dy;
+        t.style.transform = `translate(${x}px, ${y}px)`;
+        t.setAttribute('data-x', x); t.setAttribute('data-y', y);
+        t.style.position = 'relative';
+        localStorage.setItem(`pos_${t.id}`, `${x}|${y}`);
+    }
+    function restorePositions(){
+        document.querySelectorAll('.draggable-photo-block').forEach(b => {
+            const saved = localStorage.getItem(`pos_${b.id}`);
+            if(saved){ let [x,y] = saved.split('|').map(Number); b.style.transform = `translate(${x}px, ${y}px)`; b.setAttribute('data-x',x); b.setAttribute('data-y',y); }
+        });
+    }
+    
+    function attachMapEdit(){
+        const mapWrap = document.getElementById('mapContainer');
+        if(!mapWrap) return;
+        let mapInput = document.getElementById('dynamicMapInput');
+        if(!mapInput){
+            mapInput = document.createElement('input');
+            mapInput.id = 'dynamicMapInput';
+            mapInput.placeholder = 'Вставьте embed-ссылку Google Maps';
+            mapInput.style.width = '100%';
+            mapInput.style.borderRadius = '50px';
+            mapInput.style.padding = '10px';
+            mapInput.style.marginTop = '10px';
+            mapInput.style.display = 'none';
+            mapWrap.after(mapInput);
+        }
+        const iframeMap = document.getElementById('weddingMap');
+        mapWrap.addEventListener('click', (e) => {
+            if(editModeActive){
+                e.stopPropagation();
+                mapInput.style.display = 'block';
+                mapInput.value = iframeMap.src;
+                mapInput.onchange = () => {
+                    let newUrl = mapInput.value.trim();
+                    if(newUrl.includes('google.com/maps') || newUrl.includes('maps')){
+                        iframeMap.src = newUrl;
+                        localStorage.setItem('customMapURL', newUrl);
+                    } else alert('Введите корректную embed ссылку');
+                    mapInput.style.display = 'none';
+                };
+            }
+        });
+        const savedMap = localStorage.getItem('customMapURL');
+        if(savedMap) iframeMap.src = savedMap;
+    }
+    
+    // =========== КАЛЕНДАРЬ (полностью раскрывается) ==========
+    function buildCalendar(){
+        const year = 2026;
+        const month = 7; // август (0-январь, 7-август)
+        const firstDayOfMonth = new Date(year, month, 1);
+        let startWeekday = firstDayOfMonth.getDay(); // 0 воскресенье, 1 понедельник...
+        // преобразуем: понедельник = 0, воскресенье = 6
+        let startOffset = startWeekday === 0 ? 6 : startWeekday - 1;
+        
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let html = '';
+        let dayCounter = 1;
+        // 6 строк для календаря (максимум 42 дня)
+        for(let row = 0; row < 6; row++){
+            for(let col = 0; col < 7; col++){
+                if(row === 0 && col < startOffset){
+                    html += '<div class="cal-day"></div>';
+                } else if(dayCounter <= daysInMonth){
+                    const isWedding = (dayCounter === 8);
+                    html += `<div class="cal-day ${isWedding ? 'wedding' : ''}">${dayCounter}</div>`;
+                    dayCounter++;
+                } else {
+                    html += '<div class="cal-day"></div>';
+                }
+            }
+        }
+        document.getElementById('dynamicCalendar').innerHTML = html;
+    }
+    buildCalendar();
+    
+    // =========== ТАЙМЕР (исправлен) ==========
+    function updateTimer(){
+        const targetDate = new Date(2026, 7, 8, 15, 30, 0); // 8 августа 2026 15:30
+        const now = new Date();
+        const diff = targetDate - now;
+        
+        if(diff <= 0){
+            document.getElementById('days').innerText = '0';
+            document.getElementById('hours').innerText = '0';
+            document.getElementById('minutes').innerText = '0';
+            document.getElementById('seconds').innerText = '0';
+            return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        document.getElementById('days').innerText = days;
+        document.getElementById('hours').innerText = hours;
+        document.getElementById('minutes').innerText = minutes;
+        document.getElementById('seconds').innerText = seconds;
+    }
+    // Запускаем таймер сразу и обновляем каждую секунду
+    updateTimer();
+    setInterval(updateTimer, 1000);
+    
+    // Управление текстом на фото
+    const overlay = document.getElementById('textOverlay');
+    const titleEl = document.getElementById('overlayTitle');
+    const dateEl = document.getElementById('overlayDate');
+    const fontSelect = document.getElementById('fontSelect');
+    const fontSizeInput = document.getElementById('fontSizeInput');
+    const positionSelect = document.getElementById('positionSelect');
+    const applyBtn = document.getElementById('applyTextStyleBtn');
+    
+    applyBtn.addEventListener('click', () => {
+        titleEl.style.fontFamily = fontSelect.value;
+        dateEl.style.fontFamily = fontSelect.value;
+        titleEl.style.fontSize = fontSizeInput.value + 'px';
+        dateEl.style.fontSize = (parseInt(fontSizeInput.value)*0.7) + 'px';
+        overlay.className = `names-overlay ${positionSelect.value}`;
+        localStorage.setItem('heroFont', fontSelect.value);
+        localStorage.setItem('heroFontSize', fontSizeInput.value);
+        localStorage.setItem('heroPosition', positionSelect.value);
+    });
+    if(localStorage.getItem('heroFont')) titleEl.style.fontFamily = localStorage.getItem('heroFont');
+    if(localStorage.getItem('heroFontSize')) { let sz = localStorage.getItem('heroFontSize'); titleEl.style.fontSize = sz+'px'; dateEl.style.fontSize = (sz*0.7)+'px'; fontSizeInput.value = sz; }
+    if(localStorage.getItem('heroPosition')) overlay.className = `names-overlay ${localStorage.getItem('heroPosition')}`;
+    
+    // Дресс-код: замена цвета на фото
+    function enablePaletteCustomization(){
+        const chips = document.querySelectorAll('.dress-palette-item .color-chip');
+        chips.forEach(chip => {
+            chip.style.cursor = 'pointer';
+            chip.removeEventListener('click', chip._photoHandler);
+            const handler = () => {
+                const input = document.createElement('input');
+                input.type = 'file'; input.accept = 'image/*';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if(file){
+                        const reader = new FileReader();
+                        reader.onload = (ev) => { chip.style.backgroundImage = `url(${ev.target.result})`; chip.style.backgroundSize = 'cover'; localStorage.setItem(`dressImg_${Date.now()}`, ev.target.result); };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            };
+            chip.addEventListener('click', handler);
+            chip._photoHandler = handler;
+        });
+    }
+    
+    // Опрос
+    document.getElementById('pollForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        let name = document.getElementById('guestName').value.trim();
+        let attending = document.getElementById('attendingSelect').value;
+        if(!name || !attending){ document.getElementById('pollStatus').innerHTML = '⚠️ Пожалуйста, укажите имя и статус присутствия.'; return; }
+        let alcohol = document.getElementById('alcoholWishes').value;
+        let comm = document.getElementById('comments').value;
+        let body = `Имя: ${name}%0AПрисутствие: ${attending}%0AПожелания по алкоголю: ${alcohol || '—'}%0AКомментарии: ${comm || '—'}%0A---%0AСвадьба Андрея и Илоны 08.08.2026`;
+        window.location.href = `mailto:ilonabercina@gmail.com?subject=Ответ на приглашение от ${name}&body=${encodeURIComponent(body)}`;
+        document.getElementById('pollStatus').innerHTML = '✅ Спасибо! Осталось отправить письмо (нажмите отправку в почтовой программе).';
+        document.getElementById('pollForm').reset();
+    });
+    
+    // Анимация и восстановление
+    window.addEventListener('DOMContentLoaded', () => {
+        attachPhotoUploaders();
+        restorePositions();
+        enablePaletteCustomization();
+        attachMapEdit();
+        const saved = localStorage.getItem('edit_greetingText');
+        if(saved && document.getElementById('greetingText')) document.getElementById('greetingText').innerHTML = saved;
+        const savedProg = localStorage.getItem('edit_programBlock');
+        if(savedProg && document.getElementById('programBlock')) document.getElementById('programBlock').innerHTML = savedProg;
+    });
+    
+    document.querySelectorAll('.card-elegant, .hero-portrait, .calendar-grid, .contacts, .simple-poll').forEach(el => {
+        el.classList.add('fade-scroll');
+        new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 }).observe(el);
+    });
+</script>
+</body>
+</html>
